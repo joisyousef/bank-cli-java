@@ -16,6 +16,10 @@ public class Main {
                 case "4" -> transfer();
                 case "5" -> showBalance();
                 case "6" -> listAccounts();
+                case "7" -> {
+                    bank.runMonthEnd();
+                    System.out.println("Month-end processed.");
+                }
                 case "0" -> running = false;
                 default  -> System.out.println("Invalid choice.");
             }
@@ -31,6 +35,7 @@ public class Main {
         System.out.println("4) Transfer");
         System.out.println("5) Show balance");
         System.out.println("6) List all accounts");
+        System.out.println("7) Run month-end");
         System.out.println("0) Exit");
     }
 
@@ -52,13 +57,25 @@ public class Main {
     }
 
     private static void createAccount() {
+        String type = ask("Type (1 = Savings, 2 = Checking, 3 = Investment): ");
+        if (!type.equals("1") && !type.equals("2") && !type.equals("3")) {
+            System.out.println("Invalid type.");
+            return;
+        }
         String name = ask("Owner name: ");
         double initial = askAmount("Initial deposit: ");
         if (initial < 0) {
             System.out.println("Initial deposit cannot be negative.");
             return;
         }
-        Account account = bank.createAccount(name, initial);
+        Account account;
+        if (type.equals("1")) {
+            account = bank.createSavings(name, initial);
+        } else if (type.equals("2")) {
+            account = bank.createChecking(name, initial);
+        } else {
+            account = bank.createInvestment(name, initial);
+        }
         System.out.println("Created: " + account.describe());
     }
 
@@ -115,6 +132,10 @@ public class Main {
         }
         for (Account a : bank.getAccounts()) {
             System.out.println(a.describe());
+        }
+        for (Account a : bank.getAccounts()) {
+            String warning = a.isOverdrawn() ? "  [WARNING: overdrawn]" : "";
+            System.out.println(a.describe() + warning);
         }
     }
 }
